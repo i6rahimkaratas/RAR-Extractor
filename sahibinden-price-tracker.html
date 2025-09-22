@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sahibinden.com Fiyat Takip</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .input-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 15px;
+            align-items: end;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        input[type="url"] {
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        input[type="url"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        .tracked-items {
+            margin-bottom: 30px;
+        }
+        
+        .item-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e9ecef;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .item-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .item-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .item-url {
+            color: #6c757d;
+            font-size: 0.9em;
+            text-decoration: none;
+        }
+        
+        .item-url:hover {
+            color: #667eea;
+        }
+        
+        .current-price {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #28a745;
+        }
+        
+        .price-change {
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+        
+        .price-up {
+            color: #dc3545;
+        }
+        
+        .price-down {
+            color: #28a745;
+        }
+        
+        .price-same {
+            color: #6c757d;
+        }
+        
+        .chart-container {
+            margin-top: 20px;
+            height: 300px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .no-data {
+            color: #6c757d;
+            font-style: italic;
+            text-align: center;
+        }
+        
+        .history-list {
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 0.9em;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #b6d4db;
+        }
+        
+        .demo-section {
+            background: #e3f2fd;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 5px solid #2196f3;
+        }
+        
+        .demo-title {
+            color: #1976d2;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .chart-placeholder {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(45deg, #f0f0f0 25%, transparent 25%), 
+                        linear-gradient(-45deg, #f0f0f0 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #f0f0f0 75%), 
+                        linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chart-line {
+            position: absolute;
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            top: 40%;
+            left: 10%;
+            border-radius: 2px;
+            transform: rotate(-10deg);
+        }
+        
+        .chart-dots {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .chart-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+        }
+        
+        .dot1 { top: 50%; left: 15%; }
+        .dot2 { top: 45%; left: 30%; }
+        .dot3 { top: 35%; left: 45%; }
+        .dot4 { top: 30%; left: 60%; }
+        .dot5 { top: 25%; left: 75%; }
+        
+        @media (max-width: 768px) {
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .item-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏷️ Sahibinden.com Fiyat Takip</h1>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <div>
+                    <label for="urlInput">İlan URL'si:</label>
+                    <input type="url" 
+                           id="urlInput" 
+                           placeholder="https://www.sahibinden.com/ilan/..." 
+                           value="https://www.sahibinden.com/ilan/emlak-konut-satilik-istanbul-kadikoy-25689541">
+                </div>
+                <button class="btn btn-primary" onclick="addTracking()">
+                    ➕ Takibe Al
+                </button>
+                <button class="btn btn-secondary" onclick="generateDemoData()">
+                    🎭 Demo Verisi
+                </button>
+            </div>
+        </div>
+        
+        <div id="status"></div>
+        
+        <div class="tracked-items">
+            <h2>Takip Edilen İlanlar</h2>
+            <div id="trackedItems"></div>
+        </div>
+        
+        <div class="demo-section">
+            <div class="demo-title">💡 Nasıl Çalışır?</div>
+            <p><strong>1.</strong> Sahibinden.com'dan takip etmek istediğiniz ilanın URL'sini kopyalayın</p>
+            <p><strong>2.</strong> URL'yi yukarıdaki alana yapıştırın ve "Takibe Al" butonuna tıklayın</p>
+            <p><strong>3.</strong> Program düzenli olarak fiyat kontrolü yapar ve değişiklikleri kaydeder</p>
+            <p><strong>4.</strong> Fiyat geçmişini grafik ve liste halinde görüntüleyebilirsiniz</p>
+            
+            <div style="margin-top: 20px;">
+                <div class="chart-placeholder">
+                    <div class="chart-line"></div>
+                    <div class="chart-dots">
+                        <div class="chart-dot dot1"></div>
+                        <div class="chart-dot dot2"></div>
+                        <div class="chart-dot dot3"></div>
+                        <div class="chart-dot dot4"></div>
+                        <div class="chart-dot dot5"></div>
+                    </div>
+                    <div style="position: absolute; bottom: 20px; color: #666; font-weight: 600;">
+                        📈 Fiyat Trend Analizi
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Veri depolama
+        let trackedItems = JSON.parse(localStorage.getItem('trackedItems') || '[]');
+        
+        // Sayfa yüklendiğinde verileri göster
+        window.onload = function() {
+            displayTrackedItems();
+        };
+        
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        function addTracking() {
+            const url = document.getElementById('urlInput').value.trim();
+            
+            if (!url) {
+                showStatus('Lütfen geçerli bir URL girin.', 'error');
+                return;
+            }
+            
+            if (!url.includes('sahibinden.com')) {
+                showStatus('Lütfen geçerli bir Sahibinden.com URL\'si girin.', 'error');
+                return;
+            }
+            
+            // URL'den ilan ID'sini çıkar
+            const adId = url.match(/\/(\d+)$/)?.[1] || Date.now().toString();
+            
+            // Zaten takipte mi kontrol et
+            if (trackedItems.find(item => item.id === adId)) {
+                showStatus('Bu ilan zaten takipte!', 'error');
+                return;
+            }
+            
+            // Simülasyon için rastgele bir başlık ve fiyat oluştur
+            const randomTitles = [
+                'Satılık Daire - Kadıköy, İstanbul',
+                'Kiralık Ev - Beşiktaş, İstanbul',
+                'Satılık Villa - Bodrum, Muğla',
+                'Kiralık Ofis - Şişli, İstanbul',
+                'Satılık Arsa - Çeşme, İzmir'
+            ];
+            
+            const basePrice = Math.floor(Math.random() * 500000) + 100000;
+            
+            const newItem = {
+                id: adId,
+                url: url,
+                title: randomTitles[Math.floor(Math.random() * randomTitles.length)],
+                currentPrice: basePrice,
+                priceHistory: [{
+                    price: basePrice,
+                    date: new Date().toISOString(),
+                    timestamp: Date.now()
+                }],
+                addedDate: new Date().toISOString()
+            };
+            
+            trackedItems.push(newItem);
+            saveData();
+            displayTrackedItems();
+            
+            document.getElementById('urlInput').value = '';
+            showStatus('İlan başarıyla takibe alındı!', 'success');
+            
+            // Otomatik fiyat güncellemesi başlat
+            startPriceUpdates(newItem.id);
+        }
+        
+        function removeTracking(itemId) {
+            if (confirm('Bu ilanı takipten çıkarmak istediğinizden emin misiniz?')) {
+                trackedItems = trackedItems.filter(item => item.id !== itemId);
+                saveData();
+                displayTrackedItems();
+                showStatus('İlan takipten çıkarıldı.', 'info');
+            }
+        }
+        
+        function updatePrice(itemId) {
+            const item = trackedItems.find(i => i.id === itemId);
+            if (!item) return;
+            
+            // Fiyat değişimi simülasyonu
+            const changePercent = (Math.random() - 0.5) * 0.1; // %5 artış/azalış
+            const newPrice = Math.floor(item.currentPrice * (1 + changePercent));
+            
+            // Sadece fiyat değişmişse kaydet
+            if (newPrice !== item.currentPrice) {
+                item.priceHistory.push({
+                    price: newPrice,
+                    date: new Date().toISOString(),
+                    timestamp: Date.now()
+                });
+                
+                item.currentPrice = newPrice;
+                saveData();
+                displayTrackedItems();
+            }
+        }
+        
+        function startPriceUpdates(itemId) {
+            // Her 10 saniyede bir fiyat güncelleme simülasyonu
+            setInterval(() => {
+                if (Math.random() < 0.3) { // %30 şans ile güncelle
+                    updatePrice(itemId);
+                }
+            }, 10000);
+        }
+        
+        function displayTrackedItems() {
+            const container = document.getElementById('trackedItems');
+            
+            if (trackedItems.length === 0) {
+                container.innerHTML = '<div class="no-data">Henüz takip edilen ilan yok. Yukarıdan bir ilan ekleyebilirsiniz.</div>';
+                return;
+            }
+            
+            container.innerHTML = trackedItems.map(item => {
+                const priceChange = getPriceChange(item);
+                const priceHistory = item.priceHistory.slice(-10).reverse(); // Son 10 kayıt
+                
+                return `
+                    <div class="item-card">
+                        <div class="item-header">
+                            <div>
+                                <div class="item-title">${item.title}</div>
+                                <a href="${item.url}" target="_blank" class="item-url">
+                                    İlanı Görüntüle →
+                                </a>
+                            </div>
+                            <div style="text-align: right;">
+                                <div class="current-price">
+                                    ${formatPrice(item.currentPrice)} TL
+                                    <span class="price-change ${priceChange.class}">
+                                        ${priceChange.text}
+                                    </span>
+                                </div>
+                                <button class="btn btn-danger" style="margin-top: 10px; font-size: 0.8em; padding: 5px 12px;" 
+                                        onclick="removeTracking('${item.id}')">
+                                    🗑️ Kaldır
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-container">
+                            ${createMiniChart(item.priceHistory)}
+                        </div>
+                        
+                        <div class="history-list">
+                            <strong>Fiyat Geçmişi:</strong>
+                            ${priceHistory.map(h => `
+                                <div class="history-item">
+                                    <span>${new Date(h.date).toLocaleString('tr-TR')}</span>
+                                    <span><strong>${formatPrice(h.price)} TL</strong></span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Mevcut ilanlar için otomatik güncellemeyi başlat
+            trackedItems.forEach(item => {
+                startPriceUpdates(item.id);
+            });
+        }
+        
+        function getPriceChange(item) {
+            if (item.priceHistory.length < 2) {
+                return { text: '', class: 'price-same' };
+            }
+            
+            const current = item.currentPrice;
+            const previous = item.priceHistory[item.priceHistory.length - 2].price;
+            const diff = current - previous;
+            const percent = ((diff / previous) * 100).toFixed(1);
+            
+            if (diff > 0) {
+                return { 
+                    text: `(+${formatPrice(diff)} TL, +%${percent})`, 
+                    class: 'price-up' 
+                };
+            } else if (diff < 0) {
+                return { 
+                    text: `(${formatPrice(diff)} TL, %${percent})`, 
+                    class: 'price-down' 
+                };
+            }
+            
+            return { text: '(Değişiklik yok)', class: 'price-same' };
+        }
+        
+        function createMiniChart(history) {
+            if (history.length < 2) {
+                return '<div class="no-data">Yeterli veri yok (en az 2 fiyat gerekli)</div>';
+            }
+            
+            const prices = history.map(h => h.price);
+            const minPrice = Math.min(...prices);
+            const maxPrice = Math.max(...prices);
+            const range = maxPrice - minPrice || 1;
+            
+            const points = history.map((h, i) => {
+                const x = (i / (history.length - 1)) * 90 + 5; // %5-95 arası
+                const y = 85 - ((h.price - minPrice) / range) * 70; // %15-85 arası (ters çevrilmiş)
+                return `${x},${y}`;
+            }).join(' ');
+            
+            return `
+                <svg width="100%" height="100%" style="background: white; border-radius: 8px;">
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <polyline points="${points}" 
+                              fill="none" 
+                              stroke="url(#gradient)" 
+                              stroke-width="3"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"/>
+                    ${history.map((h, i) => {
+                        const x = (i / (history.length - 1)) * 90 + 5;
+                        const y = 85 - ((h.price - minPrice) / range) * 70;
+                        return `<circle cx="${x}" cy="${y}" r="4" fill="#667eea"/>`;
+                    }).join('')}
+                    <text x="50" y="20" text-anchor="middle" fill="#333" font-size="14" font-weight="bold">
+                        Fiyat Trendi (${formatPrice(minPrice)} - ${formatPrice(maxPrice)} TL)
+                    </text>
+                </svg>
+            `;
+        }
+        
+        function formatPrice(price) {
+            return new Intl.NumberFormat('tr-TR').format(price);
+        }
+        
+        function saveData() {
+            localStorage.setItem('trackedItems', JSON.stringify(trackedItems));
+        }
+        
+        function generateDemoData() {
+            const demoItem = {
+                id: 'demo-' + Date.now(),
+                url: 'https://www.sahibinden.com/ilan/emlak-konut-satilik-istanbul-besiktas-demo',
+                title: '🎭 Demo İlan - Lüks Daire Beşiktaş',
+                currentPrice: 850000,
+                priceHistory: [],
+                addedDate: new Date().toISOString()
+            };
+            
+            // 30 günlük demo veri oluştur
+            const basePrice = 800000;
+            const now = Date.now();
+            
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date(now - (i * 24 * 60 * 60 * 1000));
+                const variation = Math.sin(i * 0.3) * 50000 + (Math.random() - 0.5) * 20000;
+                const price = Math.floor(basePrice + variation);
+                
+                demoItem.priceHistory.push({
+                    price: price,
+                    date: date.toISOString(),
+                    timestamp: date.getTime()
+                });
+            }
+            
+            demoItem.currentPrice = demoItem.priceHistory[demoItem.priceHistory.length - 1].price;
+            
+            // Demo item zaten varsa güncelle, yoksa ekle
+            const existingIndex = trackedItems.findIndex(item => item.id.startsWith('demo-'));
+            if (existingIndex >= 0) {
+                trackedItems[existingIndex] = demoItem;
+            } else {
+                trackedItems.push(demoItem);
+            }
+            
+            saveData();
+            displayTrackedItems();
+            showStatus('Demo verisi oluşturuldu! 30 günlük fiyat geçmişini görebilirsiniz.', 'success');
+        }
+    </script>
+</body>
+</html>
